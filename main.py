@@ -1,10 +1,10 @@
 import streamlit as st
 from streamlit_option_menu import option_menu
-from utils.helpers import reservas_fragment
+from utils.helpers import reservations_fragment
 from components.form import register_form
 from components.sidebar import sidebar
 from components.qr_gallery import qr_gallery
-from components.evo_conect import conectar
+from components.evo_conect import connect_whatsapp
 
 #main
 def main():
@@ -38,7 +38,7 @@ section[data-testid="stSidebar"] img {
 """, unsafe_allow_html=True)
 
 
-    vista = option_menu(
+    selected_view = option_menu(
         menu_title=None,
         options=["Registrar reserva", "Ver reservas", "Ver QRs", "Whatsapp"],
         icons=["pencil", "table", "qr-code","whatsapp"],
@@ -48,14 +48,14 @@ section[data-testid="stSidebar"] img {
         
     )
 
-    if vista == "Registrar reserva":
+    if selected_view == "Registrar reserva":
         register_form()
-    elif vista == "Ver reservas":
-        reservas_fragment()
-    elif vista == "Ver QRs":
+    elif selected_view == "Ver reservas":
+        reservations_fragment()
+    elif selected_view == "Ver QRs":
         qr_gallery()
-    elif vista == "Whatsapp":
-        conectar()
+    elif selected_view == "Whatsapp":
+        connect_whatsapp()
 
 
 

@@ -1,20 +1,20 @@
 import streamlit as st
 import pandas as pd
-from components.table_views import table_view, table_view_hoy, table_view_semana, cargar_reservas
+from components.table_views import table_view, table_view_today, table_view_week, load_reservations
 
 
-def reservas_fragment():
-    df = pd.DataFrame(cargar_reservas())
+def reservations_fragment():
+    df = pd.DataFrame(load_reservations())
 
-    seleccion = st.selectbox("Seleccione la vista", ["Todas las reservas", "Reservas de hoy", "Reservas de la semana"])
+    selected_view = st.selectbox("Seleccione la vista", ["Todas las reservas", "Reservas de hoy", "Reservas de la semana"])
 
-    if seleccion == "Todas las reservas":
+    if selected_view == "Todas las reservas":
         st.subheader("Todas las reservas")
         table_view(df)
-    elif seleccion == "Reservas de hoy":
+    elif selected_view == "Reservas de hoy":
         st.subheader("Reservas de hoy")
-        table_view_hoy(df)
-    elif seleccion == "Reservas de la semana":
+        table_view_today(df)
+    elif selected_view == "Reservas de la semana":
         st.subheader("Reservas de la semana")
-        table_view_semana(df)
+        table_view_week(df)
     

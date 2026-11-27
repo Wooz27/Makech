@@ -4,26 +4,26 @@ from io import BytesIO
 
 
 def gen_qr(payload):
-    nombre = payload.get("name")
+    name = payload.get("name")
     area = payload.get("area")
     table = payload.get("table")
     date = payload.get("date")
     time = payload.get("time")
-    person = payload.get("persons")
+    adult_count = payload.get("persons")
     event = payload.get("event")
-    nots = payload.get("nots")
-    kids = payload.get("niños")
+    notes = payload.get("nots")
+    child_count = payload.get("niños")
 
     qr = qrcode.make(f"""
-    Nombre: {nombre}
+    Nombre: {name}
     Área: {area}
     Mesa: {table}
     Fecha: {date}
     Hora: {time}
-    Adultos: {person}
-    Niños: {kids}
+    Adultos: {adult_count}
+    Niños: {child_count}
     Evento: {event}
-    Notas: {nots}
+    Notas: {notes}
 """)
     buffer = BytesIO()
     qr.save(buffer, format="PNG")

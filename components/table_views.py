@@ -1,11 +1,11 @@
 import streamlit as st  
-from services.n8n_services import n8n
+from services.n8n_services import N8nService
 import pandas as pd
 
-data = n8n()
+reservation_service = N8nService()
 
-df_super_compact= ["fecha", "nombre", "area", "mesa", "hora de entrada", 
-                          "eventos","adultos","niños","numero","mail","notas"]
+compact_columns = ["fecha", "nombre", "area", "mesa", "hora de entrada",
+                   "eventos","adultos","niños","numero","mail","notas", "notas cliente"]
 
 # Nombres legibles para los encabezados de la tabla
 COLUMN_CONFIG = {
@@ -20,53 +20,54 @@ COLUMN_CONFIG = {
     "numero":         st.column_config.TextColumn("Teléfono"),
     "mail":           st.column_config.TextColumn("Correo"),
     "notas":          st.column_config.TextColumn("Notas"),
+    "notas cliente": st.column_config.TextColumn("Notas del cliente")
 }
 
-def cargar_reservas():
-    return data.leer_reservas()
+def load_reservations():
+    return reservation_service.get_reservations()
 
 def table_view(df=None):
     if df is None:
-        df = pd.DataFrame(cargar_reservas())
+        df = pd.DataFrame(load_reservations())
     if not df.empty:
-        df_filtrado = df[df_super_compact]
-        st.dataframe(df_filtrado, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
+        filtered_df = df[compact_columns]
+        st.dataframe(filtered_df, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
     
     elif df.empty:
         st.warning("No hay reservas disponibles o hubo un error al obtenerlas.")
 
-def table_view_hoy(df=None):
+def table_view_today(df=None):
     if df is None:
-        df = pd.DataFrame(cargar_reservas())
+        df = pd.DataFrame(load_reservations())
     if not df.empty:
-        df_hoy = df[df["fecha"] == pd.Timestamp.now().strftime("%Y-%m-%d")]
-        df_filtrado = df_hoy[df_super_compact]
-        if df_filtrado.empty:
+        today_df = df[df["fecha"] == pd.Timestamp.now().strftime("%Y-%m-%d")]
+        filtered_df = today_df[compact_columns]
+        if filtered_df.empty:
             st.warning("No hay reservas para hoy.")
         else:
-            st.dataframe(df_filtrado, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
+            st.dataframe(filtered_df, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
 
     else:
         st.warning("No hay reservas disponibles o hubo un error al obtenerlas.")
 
-def table_view_semana(df=None):
+def table_view_week(df=None):
     if df is None:
-        df = pd.DataFrame(cargar_reservas())
+        df = pd.DataFrame(load_reservations())
     if not df.empty:
-        nuevo_df = df.copy()
-        nuevo_df["fecha"]= pd.to_datetime(nuevo_df["fecha"], errors="coerce")
-        semana_acual = pd.Timestamp.now().isocalendar().week
-        anio_actual = pd.Timestamp.now().year
+        reservations_df = df.copy()
+        reservations_df["fecha"]= pd.to_datetime(reservations_df["fecha"], errors="coerce")
+        week_number = pd.Timestamp.now().isocalendar().week
+        current_year = pd.Timestamp.now().year
 
-        df_semana = nuevo_df[(nuevo_df["fecha"].dt.isocalendar().week == semana_acual) & 
-                       (nuevo_df["fecha"].dt.year == anio_actual)
+        weekly_df = reservations_df[(reservations_df["fecha"].dt.isocalendar().week == week_number) &
+                       (reservations_df["fecha"].dt.year == current_year)
                        ]
         
-        df_filtrado = df_semana[df_super_compact].copy()
-        df_filtrado["fecha"] = df_filtrado["fecha"].dt.strftime("%Y-%m-%d")
-        if df_filtrado.empty:
+        filtered_df = weekly_df[compact_columns].copy()
+        filtered_df["fecha"] = filtered_df["fecha"].dt.strftime("%Y-%m-%d")
+        if filtered_df.empty:
             st.warning("No hay reservas para esta semana.")
         else:
-            st.dataframe(df_filtrado, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
+            st.dataframe(filtered_df, hide_index=True, width='stretch', column_config=COLUMN_CONFIG)
     else:
         st.warning("No hay reservas disponibles o hubo un error al obtenerlas.")

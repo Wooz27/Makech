@@ -1,11 +1,10 @@
 import streamlit as st 
 import datetime as dt
 from services.qr_service import gen_qr
-from services.n8n_services import n8n
-from components.table_views import cargar_reservas
+from services.n8n_services import N8nService
 
 def register_form():
-    n8n_service = n8n()
+    n8n_service = N8nService()
 
     table_total = {
         "Terraza": [str (i)for i in range (1,11)],
@@ -30,15 +29,15 @@ def register_form():
     ):
         st.subheader("Registrar nueva reserva")
         name = st.text_input("Nombre del cliente")
-        table = st.multiselect("Seleccione la mesa", options=table_total[area])
+        table = st.multiselect("Seleccione la mesa", options=table_total[area], placeholder="Selecciona mesa")
         date = st.date_input("fecha de la reserva")
         time = st.time_input("Hora de la reserva")
         mail = st.text_input("Correo electronico")
         phone = st.text_input("Numero de telefono")
         persons = st.number_input("Numero de adultos", min_value=1, step=1)
         kids = st.number_input("Numero de niños", min_value=0, step=1)
-        nots = st.text_area("Notas adicionales")
-
+        notes = st.text_area("Notas adicionales")
+        customer_notes = st.text_area("Notas adicionales (visibles para el cliente)", placeholder="Esta nota se muestra al cliente")
         submit = st.form_submit_button("Registrar reserva")
 
         errors = []
@@ -74,7 +73,8 @@ def register_form():
                     "persons": int(persons),
                     "niños":kids,
                     "event": event_value,
-                    "nots": nots,
+                    "nots": notes,
+                    "customer_notes": customer_notes
                 })
 
                 payload = {
@@ -89,18 +89,19 @@ def register_form():
                     "evento": event_value,
                     "num_person": persons,
                     "num_kids": kids,
-                    "comentarios": nots,
+                    "comentarios": notes,
+                    "comentarios_cliente":customer_notes, 
                     "personal": st.session_state.get("personal_selection", ""),
                     "time_militar": time.strftime("%H:%M")
                 }
 
                 with st.spinner("Registrando reserva..."):
-                    resultado = n8n_service.enviar_reserva(payload)
-                    if resultado is None:
+                    result = n8n_service.send_reservation(payload)
+                    if result is None:
                         st.error("No se pudo enviar la reserva a n8n.")
                     else:
-                        code= resultado["status"]
-                        msg = resultado ["message"] or "Sin mensaje de respuesta"
+                        code = result["status"]
+                        msg = result["message"] or "Sin mensaje de respuesta"
 
                         if code == 200:
                             st.success(f"Reserva registrada exitosamente: {msg}")
