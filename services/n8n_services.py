@@ -14,7 +14,7 @@ class N8nService:
 
     def get_reservations(self):
         try:
-            response = requests.get(self.url, headers=self.headers)
+            response = requests.get(self.url, headers=self.headers, timeout=120)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as error:

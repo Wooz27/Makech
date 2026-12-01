@@ -4,3 +4,6 @@ qrcode[pil]
 python-dotenv
 streamlit-option-menu
 pandas
+argon2-cffi
+altair
+streamlit-extras

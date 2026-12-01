@@ -11,3 +11,7 @@ venv/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datos de runtime
+assets/uploads/
+assets/data/

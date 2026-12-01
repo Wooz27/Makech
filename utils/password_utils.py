@@ -1,0 +1,10 @@
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError 
+
+ph = PasswordHasher()
+
+def verify_password(password: str, password_hash: str) -> bool:
+    try:
+        return ph.verify(password_hash, password)
+    except VerifyMismatchError:
+        return False

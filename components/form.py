@@ -1,17 +1,15 @@
 import streamlit as st 
 import datetime as dt
-from services.qr_service import gen_qr
 from services.n8n_services import N8nService
+from services.pass_service import render_pass
+from services.settings import load_settings
 
 def register_form():
     n8n_service = N8nService()
 
     table_total = {
-        "Terraza": [str (i)for i in range (1,11)],
-        "Comedor": [str (i)for i in range (1,9)],
-        "Palapa": [str (i)for i in range (1,9)],
-        "Galeria": [str (i)for i in range (1,3)],
-        "Jardin": [str (i)for i in range (1,16)]
+        area: [str(i) for i in range(1, int(count) + 1)]
+        for area, count in load_settings().get("areas", {}).items()
     }
 
 
@@ -21,7 +19,6 @@ def register_form():
     custom_event = ""
     if event == "Otro":
         custom_event = st.text_input("Especifique el tipo de evento")
-        event = custom_event
 
     with st.form(
         key="reservation_form",
@@ -33,9 +30,9 @@ def register_form():
         date = st.date_input("fecha de la reserva")
         time = st.time_input("Hora de la reserva")
         mail = st.text_input("Correo electronico")
-        phone = st.text_input("Numero de telefono")
-        persons = st.number_input("Numero de adultos", min_value=1, step=1)
-        kids = st.number_input("Numero de niños", min_value=0, step=1)
+        phone = st.text_input("Número de telefono")
+        persons = st.number_input("Número de adultos", min_value=1, step=1)
+        kids = st.number_input("Número de niños", min_value=0, step=1)
         notes = st.text_area("Notas adicionales")
         customer_notes = st.text_area("Notas adicionales (visibles para el cliente)", placeholder="Esta nota se muestra al cliente")
         submit = st.form_submit_button("Registrar reserva")
@@ -53,8 +50,6 @@ def register_form():
                 errors.append("Se requiere al menos un método de contacto")
             if date < dt.date.today():
                 errors.append("La fecha de la reserva no puede ser en el pasado.")
-            if event == "Otro" and not custom_event.strip():
-                errors.append("Debe especificar el tipo de evento cuando selecciona 'Otro'.")
 
             event_value = custom_event.strip() if event == "Otro" else event
 
@@ -64,7 +59,7 @@ def register_form():
                     st.error(error)
             
             else:
-                qr = gen_qr({
+                qr = render_pass({
                     "name": name,
                     "area": area.lower(),
                     "table": table,
@@ -75,7 +70,7 @@ def register_form():
                     "event": event_value,
                     "nots": notes,
                     "customer_notes": customer_notes
-                })
+                }, load_settings())
 
                 payload = {
                     "name": name,
